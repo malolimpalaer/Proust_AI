@@ -1,0 +1,36 @@
+# Python / virtual environments
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.pyo
+.pytest_cache/
+unsloth_compiled_cache/
+
+# Secrets and local configuration
+.env
+.env.*
+*.key
+*.pem
+
+# Runtime state, logs and temporary files
+logs/
+data/sessions/
+tmp/
+archive/
+*.log
+*.wav
+
+# Models: keep only the active v4 adapter; checkpoints and older versions stay local
+models/proust-model-v1/
+models/proust-model-v2/
+models/proust-model-v3/
+models/*/checkpoint-*/
+models/*/*.pt
+models/*/*.pth
+
+# OS / editors
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

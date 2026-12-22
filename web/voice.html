@@ -1,0 +1,1046 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Marcel Proust</title>
+<script>
+  // Le thème suit celui de l'ordinateur (clair ou sombre).
+  const mq = matchMedia("(prefers-color-scheme: dark)");
+  const setTheme = () => { document.documentElement.dataset.theme = mq.matches ? "dark" : "light"; };
+  setTheme(); mq.addEventListener("change", setTheme);
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400;1,6..72,500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #e6eff1; --ink: #1d2433; --muted: #5d6879;
+    --accent: #0a857a; --accent-bright: #19c3b2; --err: #b4415c;
+    --ui: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", system-ui, sans-serif;
+    --serif: ui-serif, "New York", "Newsreader", Georgia, serif;
+    --glass: linear-gradient(135deg, rgba(255,255,255,.62), rgba(255,255,255,.22));
+    --glass-border: 1px solid rgba(255,255,255,.7);
+    --glass-blur: blur(24px) saturate(180%);
+    --glass-shadow: inset 0 1px 0 rgba(255,255,255,.95), inset 0 -1px 0 rgba(255,255,255,.25), 0 12px 32px -14px rgba(29,36,51,.3);
+    --sheen: rgba(255,255,255,.55); --hover: rgba(255,255,255,.6);
+    --user-bg: linear-gradient(135deg, rgba(10,133,122,.92), rgba(25,150,140,.78));
+    --thumb: linear-gradient(135deg, rgba(29,36,51,.92), rgba(29,36,51,.74));
+    --placeholder: #6f7b8b; --scroll: rgba(29,36,51,.25); --blobs: 1;
+  }
+  [data-theme="dark"] {
+    --bg: #0a1418; --ink: #e9f1f3; --muted: #9db0ba; --accent: #3fd8c6; --err: #ff8aa3;
+    --glass: linear-gradient(135deg, rgba(255,255,255,.15), rgba(255,255,255,.05));
+    --glass-border: 1px solid rgba(255,255,255,.16);
+    --glass-shadow: inset 0 1px 0 rgba(255,255,255,.24), inset 0 -1px 0 rgba(255,255,255,.04), 0 12px 32px -14px rgba(0,0,0,.65);
+    --sheen: rgba(255,255,255,.1); --hover: rgba(255,255,255,.14);
+    --user-bg: linear-gradient(135deg, rgba(25,195,178,.6), rgba(10,133,122,.5));
+    --thumb: linear-gradient(135deg, rgba(25,195,178,.75), rgba(10,133,122,.65));
+    --placeholder: #7f909a; --scroll: rgba(255,255,255,.22); --blobs: .5;
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body { background: var(--bg); color: var(--ink); font-family: var(--ui); font-size: 1rem; -webkit-font-smoothing: antialiased; overflow: hidden; }
+  button { font-family: inherit; }
+  svg { width: 1.1rem; height: 1.1rem; flex: none; }
+
+  .bg { position: fixed; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; opacity: var(--blobs); }
+  .bg i { position: absolute; border-radius: 50%; filter: blur(70px); animation: derive 26s ease-in-out infinite alternate; }
+  .bg .b1 { width: 42vmax; height: 42vmax; background: #19c3b2; opacity: .55; top: -12%; left: -8%; }
+  .bg .b2 { width: 36vmax; height: 36vmax; background: #aebcff; opacity: .65; top: 8%; right: -10%; animation-delay: -8s; }
+  .bg .b3 { width: 30vmax; height: 30vmax; background: #f7cd78; opacity: .5; bottom: -14%; left: 28%; animation-delay: -14s; }
+  @keyframes derive { from { transform: translate(0,0) scale(1); } to { transform: translate(5vmax,4vmax) scale(1.12); } }
+
+  .app { position: relative; z-index: 1; height: 100vh; height: 100dvh; display: flex; flex-direction: column; }
+  .col { width: 100%; max-width: 46rem; margin: 0 auto; padding: 0 1.5rem; }
+
+  .glass { position: relative; background: var(--glass); border: var(--glass-border); -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur); box-shadow: var(--glass-shadow); }
+  .glass::before { content: ""; position: absolute; inset: 0; border-radius: inherit; background: linear-gradient(115deg, var(--sheen) 0%, transparent 38%); opacity: .5; pointer-events: none; }
+
+  .top { flex: none; display: flex; align-items: center; justify-content: space-between; padding: 1rem 1.2rem 0; }
+  .top h1 { margin: 0 0 0 .8rem; flex: 1; font-size: 1rem; font-weight: 600; letter-spacing: -.01em; }
+  .round { width: 2.6rem; height: 2.6rem; display: inline-grid; place-items: center; padding: 0; border-radius: 50%; color: var(--ink); cursor: pointer; transition: background .2s, color .2s; }
+  .round:hover { background: var(--hover); color: var(--accent); }
+  .round.off { opacity: .45; }
+  .round > * { position: relative; }
+  .status { width: .55rem; height: .55rem; margin-right: .9rem; border-radius: 50%; background: #aeb9c4; }
+  .status[data-state="ok"] { background: var(--accent-bright); animation: pulse 2.4s ease-out infinite; }
+  .status[data-state="off"] { background: #d95b78; }
+  @keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(25,195,178,.55); } 100% { box-shadow: 0 0 0 .55rem rgba(25,195,178,0); } }
+
+  main { flex: 1; overflow-y: auto; scrollbar-color: var(--scroll) transparent; }
+  #log { padding-top: 1.5rem; padding-bottom: 1.5rem; }
+
+  .hero { text-align: center; padding-top: 16vh; }
+  .hero h2 { margin: 0 auto; max-width: 34rem; min-height: 4.2em; font-family: var(--serif); font-style: italic; font-weight: 500; font-size: clamp(1.8rem, 4.4vw, 2.8rem); line-height: 1.25; letter-spacing: -.01em; }
+  .hero cite { display: block; margin-top: .8rem; font-style: normal; font-size: .8rem; color: var(--muted); opacity: 0; transition: opacity 1s; }
+  .hero.ready cite { opacity: 1; }
+
+  .turn { margin: 0 0 1.5rem; }
+  .turn.you { margin-left: auto; width: fit-content; max-width: 80%; padding: .65rem 1.1rem; color: #fff; background: var(--user-bg); border: 1px solid rgba(255,255,255,.25); -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur); box-shadow: inset 0 1px 0 rgba(255,255,255,.4), 0 12px 28px -14px rgba(0,0,0,.45); border-radius: 1.3rem 1.3rem .35rem 1.3rem; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .turn.proust .txt { display: inline-block; max-width: 100%; padding: .85rem 1.25rem; border-radius: .35rem 1.5rem 1.5rem 1.5rem; background: var(--glass); border: var(--glass-border); -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur); box-shadow: var(--glass-shadow); font-family: var(--serif); font-size: 1.25rem; line-height: 1.65; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .turn.proust .txt .q { font-style: italic; color: var(--accent); }
+  .turn.proust.error .txt { font-family: var(--ui); font-size: .95rem; color: var(--err); }
+  .turn.proust.error .txt button { margin-left: .4rem; background: none; border: 0; color: var(--accent); font: inherit; font-weight: 600; cursor: pointer; text-decoration: underline; }
+  .caret { display: inline-block; width: 2px; height: 1.05em; margin-left: 2px; vertical-align: -.14em; background: var(--accent); animation: caret 1s steps(2, start) infinite; }
+  @keyframes caret { to { visibility: hidden; } }
+  .thinking { color: var(--muted); font-style: italic; font-size: 1rem; }
+  .thinking i { display: inline-block; width: .3rem; height: .3rem; margin-left: .25rem; border-radius: 50%; background: var(--accent); animation: respire 1.4s ease-in-out infinite; }
+  .thinking i:nth-of-type(2) { animation-delay: .2s; } .thinking i:nth-of-type(3) { animation-delay: .4s; }
+  @keyframes respire { 0%,100% { opacity: .15; } 50% { opacity: 1; } }
+
+  .acts { display: flex; gap: .2rem .8rem; margin: .25rem 0 0 .6rem; }
+  .turn.live .acts { display: none; }
+  .mini { display: inline-flex; align-items: center; gap: .35rem; padding: .25rem 0; border: 0; background: none; color: var(--muted); font-size: .78rem; font-weight: 500; cursor: pointer; transition: color .2s; }
+  .mini svg { width: .9rem; height: .9rem; }
+  .mini:hover { color: var(--accent); }
+
+  footer { flex: none; padding: .4rem 0 1.1rem; }
+  form { display: flex; align-items: flex-end; gap: .6rem; padding: .5rem .5rem .5rem 1.3rem; border-radius: 1.8rem; }
+  form:focus-within { box-shadow: var(--glass-shadow), 0 0 0 3px rgba(25,195,178,.35); }
+  textarea { position: relative; flex: 1; resize: none; background: transparent; border: 0; padding: .5rem 0; font: inherit; line-height: 1.5; color: var(--ink); max-height: 9rem; }
+  textarea::placeholder { color: var(--placeholder); }
+  textarea:focus { outline: none; }
+  button.send { position: relative; width: 2.7rem; height: 2.7rem; flex: none; display: grid; place-items: center; border: 1px solid rgba(255,255,255,.5); border-radius: 50%; background: linear-gradient(160deg, #22c9b8, #0a857a); color: #fff; cursor: pointer; box-shadow: inset 0 1px 0 rgba(255,255,255,.7), 0 8px 18px -8px rgba(10,133,122,.8); transition: transform .2s; }
+  button.send:hover { transform: scale(1.06); }
+  button.send.stop { background: linear-gradient(160deg, #ef6f8c, #b4415c); }
+  button.mic {
+    position: relative; width: 2.7rem; height: 2.7rem; flex: none; display: grid; place-items: center;
+    border: 1px solid rgba(255,255,255,.5); border-radius: 50%;
+    background: var(--glass); color: var(--ink); cursor: pointer;
+    box-shadow: var(--glass-shadow);
+    transition: transform .2s, color .2s, background .2s;
+  }
+  button.mic:hover { transform: scale(1.06); color: var(--accent); }
+  button.mic.on {
+    background: linear-gradient(160deg, #ef6f8c, #b4415c); color: #fff;
+    animation: micPulse 2s ease-out infinite;
+  }
+  @keyframes micPulse { 0% { box-shadow: 0 0 0 0 rgba(239,111,140,.5); } 100% { box-shadow: 0 0 0 .7rem rgba(239,111,140,0); } }
+  button.mic:disabled { opacity: .4; cursor: default; }
+
+  .tools { margin-top: .7rem; display: flex; justify-content: center; flex-wrap: wrap; gap: .6rem 1rem; }
+  .tools .off { opacity: .4; pointer-events: none; }
+  .seg { --i: 0; position: relative; display: grid; grid-template-columns: repeat(3, 1fr); padding: 3px; border-radius: 999px; transition: opacity .25s; }
+  .seg .thumb { position: absolute; top: 3px; bottom: 3px; left: 3px; width: calc((100% - 6px) / 3); border-radius: 999px; background: var(--thumb); box-shadow: inset 0 1px 0 rgba(255,255,255,.4), 0 6px 14px -6px rgba(0,0,0,.5); transform: translateX(calc(var(--i) * 100%)); transition: transform .3s cubic-bezier(.3,.8,.3,1); }
+  .seg button { position: relative; z-index: 1; border: 0; background: none; padding: .3rem .9rem; font-size: .8rem; font-weight: 600; color: var(--muted); cursor: pointer; white-space: nowrap; transition: color .2s; }
+  .seg button[aria-pressed="true"] { color: #fff; }
+  .seg button[aria-pressed="false"]:hover { color: var(--ink); }
+
+  .scrim { position: fixed; inset: 0; z-index: 19; background: rgba(8,16,20,.35); opacity: 0; pointer-events: none; transition: opacity .3s; }
+  .scrim.open { opacity: 1; pointer-events: auto; }
+  .drawer { position: fixed; z-index: 20; top: .9rem; bottom: .9rem; left: .9rem; width: min(21rem, calc(100vw - 1.8rem)); border-radius: 1.7rem; display: flex; flex-direction: column; padding: 1rem; transform: translateX(calc(-100% - 1.5rem)); transition: transform .35s cubic-bezier(.3,.8,.3,1); }
+  .drawer.open { transform: none; }
+  .drawer > * { position: relative; }
+  .drawer-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: .6rem; }
+  .drawer-head h3 { margin: 0 0 0 .5rem; font-size: 1.05rem; font-weight: 600; }
+  .conv-list { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: .3rem; scrollbar-color: var(--scroll) transparent; }
+  .conv-empty { color: var(--muted); font-size: .9rem; padding: .5rem .5rem; }
+  .conv { display: flex; align-items: center; border-radius: 1.1rem; padding-right: .3rem; }
+  .conv:hover, .conv.active { background: var(--hover); }
+  .conv .open-conv { flex: 1; min-width: 0; text-align: left; background: none; border: 0; padding: .6rem .8rem; color: var(--ink); cursor: pointer; }
+  .conv .t { display: block; font-size: .9rem; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .conv .d { display: block; margin-top: .1rem; font-size: .75rem; color: var(--muted); }
+  .conv .del { width: 2rem; height: 2rem; border: 0; background: none; border-radius: 50%; color: var(--muted); cursor: pointer; display: grid; place-items: center; }
+  .conv .del:hover { color: var(--err); }
+  .drawer-foot { display: flex; gap: 1rem; margin-top: .6rem; padding: .3rem .5rem 0; }
+
+  .toast { position: fixed; z-index: 30; left: 50%; bottom: 7.5rem; transform: translate(-50%, 1rem); padding: .5rem 1.1rem; border-radius: 999px; font-size: .85rem; font-weight: 600; background: var(--thumb); color: #fff; opacity: 0; pointer-events: none; transition: opacity .3s, transform .3s; }
+  .toast.show { opacity: 1; transform: translate(-50%, 0); }
+  :focus-visible { outline: 2px solid var(--accent-bright); outline-offset: 3px; }
+
+  @media (max-width: 40rem) {
+    .col { padding: 0 .8rem; } .top { padding: .7rem .7rem 0; }
+    .turn.proust .txt { font-size: 1.15rem; padding: .75rem 1rem; } .turn.you { max-width: 90%; }
+    .seg button { padding: .3rem .6rem; } .hero { padding-top: 8vh; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .bg i, .caret, .thinking i, .status { animation: none !important; }
+    .seg .thumb, .drawer, .scrim, .toast, .hero cite { transition: none; }
+  }
+</style>
+</head>
+<body>
+<div class="bg" aria-hidden="true"><i class="b1"></i><i class="b2"></i><i class="b3"></i></div>
+
+<div class="scrim" id="scrim"></div>
+<aside class="drawer glass" id="drawer" aria-hidden="true" aria-label="Conversations enregistrées">
+  <div class="drawer-head">
+    <h3>Conversations</h3>
+    <button type="button" class="round" id="closeDrawer" aria-label="Fermer"><span data-ico="close"></span></button>
+  </div>
+  <div class="conv-list" id="convList"></div>
+  <div class="drawer-foot">
+    <button type="button" class="mini" id="exportBtn"><span data-ico="download"></span>Exporter</button>
+    <button type="button" class="mini" id="clearAll"><span data-ico="trash"></span>Tout effacer</button>
+  </div>
+</aside>
+
+<div class="app">
+  <header class="top">
+    <button type="button" class="round glass" id="menuBtn" aria-label="Conversations"><span data-ico="menu"></span></button>
+    <h1>Marcel Proust</h1>
+    <div class="status" id="status" data-state="wait" title="connexion…"></div>
+    <button type="button" class="round glass" id="mute" aria-label="Couper le son" title="Son"><span data-ico="speaker"></span></button>
+    <button type="button" class="round glass" id="reset" aria-label="Nouvelle conversation" title="Nouvelle conversation"><span data-ico="plus"></span></button>
+  </header>
+
+  <main id="scroller"><div class="col" id="log" aria-live="off"></div></main>
+
+  <footer>
+    <div class="col">
+      <form id="form" class="glass" autocomplete="off">
+        <button type="button" class="mic" id="mic" aria-label="Parler" title="Parler"><span data-ico="mic"></span></button>
+        <textarea id="input" rows="1" placeholder="Écrivez à Marcel…" aria-label="Votre message"></textarea>
+        <button class="send" id="send" type="submit" aria-label="Envoyer le message"><span id="sendIco"></span></button>
+      </form>
+      <div class="tools">
+        <div class="seg glass" id="modeTabs" role="group" aria-label="Mode">
+          <span class="thumb"></span>
+          <button type="button" data-mode="libre" aria-pressed="true">Conversation</button>
+          <button type="button" data-mode="lettre" aria-pressed="false">Lettre</button>
+          <button type="button" data-mode="questionnaire" aria-pressed="false">Questionnaire</button>
+        </div>
+        <div class="seg glass" id="durTabs" role="group" aria-label="Longueur de la réponse">
+          <span class="thumb"></span>
+          <button type="button" data-style="tres_court" aria-pressed="true">Courte</button>
+          <button type="button" data-style="normal" aria-pressed="false">Normale</button>
+          <button type="button" data-style="long" aria-pressed="false">Longue</button>
+        </div>
+      </div>
+    </div>
+  </footer>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+  // Même origine quand la page est ouverte par server.py ; adresse complète avec Live Server.
+  const viaLiveServer = location.protocol === "file:" || ["5500", "5501", "3000"].includes(location.port);
+  const API = viaLiveServer ? "http://127.0.0.1:8000" : "";
+
+  const $ = id => document.getElementById(id);
+
+  /* ------------------------------------------------------------------ icônes */
+  const ICON = {
+    menu: '<path d="M4 7h16M4 12h16M4 17h16"/>',
+    arrow: '<path d="M12 19V5M5 12l7-7 7 7"/>',
+    plus: '<path d="M12 5v14M5 12h14"/>',
+    close: '<path d="M6 6l12 12M18 6 6 18"/>',
+    sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+    moon: '<path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/>',
+    speaker: '<path d="M11 5 6 9H3v6h3l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/>',
+    mic: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v3M8 21h8"/>',
+    copy: '<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/>',
+    refresh: '<path d="M20 11a8 8 0 1 0-2.3 5.7M20 5v6h-6"/>',
+    stop: '<rect x="6.5" y="6.5" width="11" height="11" rx="2" fill="currentColor"/>',
+    quill: '<path d="M20 4c-8.5 0-13 5-13 12v4"/><path d="M20 4c0 8.5-5 13-12 13"/><path d="M4.5 20.5 13 12"/>',
+    trash: '<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>',
+    download: '<path d="M12 4v11M7 11l5 5 5-5M5 20h14"/>',
+  };
+  const ico = n => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[n]}</svg>`;
+  document.querySelectorAll("[data-ico]").forEach(e => { e.innerHTML = ico(e.dataset.ico); });
+
+  /* ------------------------------------------------------------------ machine à écrire */
+  // Le texte arrive par à-coups depuis le modèle ; ici il est « tapé » à un rythme régulier,
+  // avec des pauses aux virgules et aux points, et accélère s'il prend du retard.
+  class Typer {
+    constructor(node, pace = 1) {
+      this.node = node; this.pace = pace;
+      this.q = ""; this.run = false; this.t = null; this.dead = false; this.waiters = [];
+      this.onType = null;
+    }
+    push(s) {
+      if (this.dead) return;
+      if (document.hidden) { this.node.data += s; return; } // onglet masqué : les minuteurs ralentissent
+      this.q += s;
+      if (!this.run) { this.run = true; this.tick(); }
+    }
+    tick() {
+      if (this.dead) return;
+      if (!this.q) { this.run = false; this.resolve(); return; }
+      if (document.hidden) { this.flush(); return; }
+      const c = this.q[0];
+      this.q = this.q.slice(1);
+      this.node.data += c;
+      if (this.onType) this.onType();
+      let d = 22 + Math.random() * 22;
+      if (c === ",") d += 130;
+      else if (c === ";" || c === ":") d += 190;
+      else if (".!?…".includes(c)) d += 340;
+      else if (c === "\n") d += 280;
+      d *= this.pace * Math.max(0.12, 1 - this.q.length / 450);
+      this.t = setTimeout(() => this.tick(), d);
+    }
+    flush() {
+      clearTimeout(this.t);
+      this.node.data += this.q; this.q = ""; this.run = false;
+      if (this.onType) this.onType();
+      this.resolve();
+    }
+    cancel() { clearTimeout(this.t); this.dead = true; this.q = ""; this.run = false; this.resolve(); }
+    resolve() { this.waiters.splice(0).forEach(f => f()); }
+    drain() { return new Promise(r => { if (!this.run && !this.q) r(); else this.waiters.push(r); }); }
+  }
+  let activeTyper = null, heroTyper = null;
+
+  /* ------------------------------------------------------------------ contenu */
+  const QUOTES = [
+    { t: "Les vrais paradis sont les paradis qu’on a perdus.", s: "Marcel Proust, Le Temps retrouvé" },
+    { t: "Le seul véritable voyage, le seul bain de Jouvence, ce ne serait pas d’aller vers de nouveaux paysages, mais d’avoir d’autres yeux.", s: "Marcel Proust, La Prisonnière" },
+    { t: "Longtemps, je me suis couché de bonne heure.", s: "Marcel Proust, Du côté de chez Swann" },
+    { t: "Un homme qui dort tient en cercle autour de lui le fil des heures, l’ordre des années et des mondes.", s: "Marcel Proust, Du côté de chez Swann" },
+    { t: "Remercions les personnes qui nous donnent du bonheur ; elles sont les charmants jardiniers par qui nos âmes sont fleuries.", s: "Marcel Proust" },
+  ];
+
+  const STARTERS = [
+    "Qui êtes-vous ?",
+    "Que reste-t-il d’un souvenir quand on l’a perdu ?",
+    "Parlez-moi de la madeleine.",
+  ];
+
+  // Le célèbre Questionnaire de Proust : posé par la page, commenté par le modèle.
+  const QUESTIONS = [
+    "Le principal trait de votre caractère ?",
+    "La qualité que vous préférez chez les autres ?",
+    "Votre principal défaut ?",
+    "Votre occupation préférée ?",
+    "Votre rêve de bonheur ?",
+    "Quel serait votre plus grand malheur ?",
+    "Ce que vous voudriez être ?",
+    "Le pays où vous désireriez vivre ?",
+    "La couleur que vous préférez ?",
+    "La fleur que vous aimez ?",
+    "Vos auteurs favoris en prose ?",
+    "Ce que vous détestez par-dessus tout ?",
+    "Le don de la nature que vous voudriez avoir ?",
+    "Votre devise ?",
+  ];
+  const Q_INTRO = "Jouons, si vous le voulez bien, au célèbre Questionnaire de Proust. Je vous poserai mes questions une à une, et je commenterai vos réponses. Première question :";
+  const Q_END = "Voilà, le portrait est achevé. On se connaît un peu mieux, désormais, vous et moi. Si vous souhaitez poursuivre, je suis tout à vous.";
+
+  const MODES = ["libre", "lettre", "questionnaire"];
+  const MODE_NAMES = { libre: "Conversation", lettre: "Lettre", questionnaire: "Questionnaire" };
+
+  /* ------------------------------------------------------------------ stockage */
+  const K_CONVS = "proust.v1.convs", K_SET = "proust.v1.settings";
+  const load = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch (e) { return d; } };
+  const store = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
+
+  let convs = load(K_CONVS, []);
+  let settings = Object.assign({ theme: "light", style: "tres_court" }, load(K_SET, {}));
+  let cur = null;
+  let busy = false, ctrl = null, reqId = "";
+
+  // Voix : file de lecture des WAV de XTTS + micro mains libres.
+  const V = {
+    player: null, queue: [], speaking: false,
+    ctx: null, stream: null, src: null, analyser: null, processor: null, mute: null,
+    on: false, recording: false, chunks: [], preRoll: [], noise: 0.008, calib: 0,
+    speechStart: 0, utterStart: 0, lastSpeech: 0, sampleRate: 48000, raf: null,
+  };
+
+  const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+  const saveSettings = () => store(K_SET, settings);
+  const saveConvs = () => store(K_CONVS, convs);
+
+  function newConv(mode = "libre") {
+    cur = { id: uid(), sessionId: "", title: "Nouvelle conversation", mode, qIndex: 0, ts: Date.now(), messages: [] };
+  }
+  function ensureSaved() {
+    if (!convs.includes(cur)) convs.unshift(cur);
+    cur.ts = Date.now();
+    convs.sort((a, b) => b.ts - a.ts);
+    convs = convs.slice(0, 60);
+    saveConvs();
+    renderDrawer();
+  }
+
+  /* ------------------------------------------------------------------ éléments */
+  const log = $("log"), scroller = $("scroller"), form = $("form"), input = $("input");
+  const sendBtn = $("send"), statusEl = $("status");
+  const modeTabs = $("modeTabs"), durTabs = $("durTabs");
+  const toBottom = () => { scroller.scrollTop = scroller.scrollHeight; };
+  // On suit le texte qui s'écrit, sauf si le lecteur est remonté dans la page.
+  const follow = () => {
+    if (scroller.scrollHeight - scroller.scrollTop - scroller.clientHeight < 160) toBottom();
+  };
+
+  function toast(msg) {
+    const t = $("toast");
+    t.textContent = msg;
+    t.classList.add("show");
+    clearTimeout(toast.t);
+    toast.t = setTimeout(() => t.classList.remove("show"), 2600);
+  }
+
+  /* ------------------------------------------------------------------ affichage */
+  function setModeUI() {
+    modeTabs.style.setProperty("--i", MODES.indexOf(cur.mode));
+    modeTabs.querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.mode === cur.mode)));
+    durTabs.classList.toggle("off", cur.mode !== "libre");
+    input.placeholder = cur.mode === "lettre" ? "Écrivez-lui, il vous répondra par lettre…"
+      : cur.mode === "questionnaire" ? "Votre réponse…" : "Écrivez à Marcel…";
+  }
+  function setDurUI() {
+    durTabs.style.setProperty("--i", Math.max(0, ["tres_court", "normal", "long"].indexOf(settings.style)));
+    durTabs.querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.style === settings.style)));
+  }
+
+  let quoteIdx = Math.floor(Math.random() * QUOTES.length);
+  function showHero() {
+    if (heroTyper) heroTyper.cancel();
+    const q = QUOTES[quoteIdx];
+    log.innerHTML = '<div class="hero"><h2></h2><cite></cite></div>';
+    const hero = log.firstElementChild;
+    const tn = document.createTextNode("");
+    hero.querySelector("h2").appendChild(tn);
+    hero.querySelector("cite").textContent = q.s;
+    const t = new Typer(tn, 0.6);
+    heroTyper = t;
+    t.push("« " + q.t + " »");
+    t.drain().then(() => hero.classList.add("ready"));
+  }
+  const clearHero = () => {
+    if (heroTyper) { heroTyper.cancel(); heroTyper = null; }
+    const h = log.querySelector(".hero");
+    if (h) h.remove();
+  };
+
+  function addUser(text) {
+    clearHero();
+    const el = document.createElement("div");
+    el.className = "turn you";
+    el.textContent = text;
+    log.appendChild(el);
+    toBottom();
+  }
+
+  function copyText(text) {
+    const done = () => toast("Réponse copiée");
+    if (navigator.clipboard && window.isSecureContext) {
+      navigator.clipboard.writeText(text).then(done, () => toast("Copie impossible"));
+    } else {
+      const ta = document.createElement("textarea");
+      ta.value = text; document.body.appendChild(ta); ta.select();
+      try { document.execCommand("copy"); done(); } catch (e) { toast("Copie impossible"); }
+      ta.remove();
+    }
+  }
+
+  function addProust(text, live) {
+    clearHero();
+    const row = document.createElement("div");
+    row.className = "turn proust" + (live ? " live" : "");
+    row.innerHTML = `<div class="txt"></div>
+      <div class="acts">
+        <button type="button" class="mini act-copy">${ico("copy")}<span class="ml">Copier</span></button>
+        <button type="button" class="mini act-regen">${ico("refresh")}<span class="ml">Régénérer</span></button>
+      </div>`;
+    const txt = row.querySelector(".txt");
+    if (text) txt.textContent = text;
+    row.querySelector(".act-copy").addEventListener("click", () => copyText(txt.textContent));
+    row.querySelector(".act-regen").addEventListener("click", regenerate);
+    log.appendChild(row);
+    toBottom();
+    return { row, txt };
+  }
+
+  // Seule la dernière réponse peut être régénérée.
+  function refreshActs() {
+    const rows = [...log.querySelectorAll(".turn.proust:not(.error)")];
+    rows.forEach((r, i) => { r.querySelector(".act-regen").style.display = i === rows.length - 1 ? "" : "none"; });
+  }
+
+  function renderChat() {
+    log.innerHTML = "";
+    if (!cur.messages.length) showHero();
+    else cur.messages.forEach(m => m.role === "user" ? addUser(m.content) : addProust(m.content, false));
+    setModeUI(); refreshActs(); toBottom();
+  }
+
+  /* ------------------------------------------------------------------ tiroir */
+  function renderDrawer() {
+    const list = $("convList");
+    list.innerHTML = "";
+    if (!convs.length) { list.innerHTML = '<div class="conv-empty">Aucune conversation enregistrée pour le moment.</div>'; return; }
+    convs.forEach(c => {
+      const row = document.createElement("div");
+      row.className = "conv" + (c === cur ? " active" : "");
+      const d = new Date(c.ts).toLocaleString("fr-FR", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+      row.innerHTML = `<button type="button" class="open-conv"><span class="t"></span><span class="d"></span></button>
+                       <button type="button" class="del" aria-label="Supprimer">${ico("trash")}</button>`;
+      row.querySelector(".t").textContent = c.title;
+      row.querySelector(".d").textContent = d + (c.mode !== "libre" ? " · " + MODE_NAMES[c.mode] : "");
+      row.querySelector(".open-conv").addEventListener("click", () => { openConv(c); closeDrawer(); });
+      row.querySelector(".del").addEventListener("click", () => {
+        convs = convs.filter(x => x !== c);
+        saveConvs();
+        if (c === cur) { stopGeneration(); newConv(); renderChat(); }
+        renderDrawer();
+      });
+      list.appendChild(row);
+    });
+  }
+  function openDrawer() { renderDrawer(); $("drawer").classList.add("open"); $("scrim").classList.add("open"); $("drawer").setAttribute("aria-hidden", "false"); }
+  function closeDrawer() { $("drawer").classList.remove("open"); $("scrim").classList.remove("open"); $("drawer").setAttribute("aria-hidden", "true"); }
+  $("menuBtn").addEventListener("click", openDrawer);
+  $("closeDrawer").addEventListener("click", closeDrawer);
+  $("scrim").addEventListener("click", closeDrawer);
+
+  function openConv(c) { stopGeneration(); cur = c; renderChat(); renderDrawer(); }
+
+  $("clearAll").addEventListener("click", () => {
+    if (!convs.length || !confirm("Effacer toutes les conversations enregistrées ?")) return;
+    stopGeneration();
+    // On efface aussi la mémoire côté serveur de chaque conversation.
+    convs.forEach(c => {
+      if (c.sessionId) {
+        fetch(API + "/api/reset", {
+          method: "POST", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ session_id: c.sessionId }),
+        }).catch(() => {});
+      }
+    });
+    convs = []; saveConvs(); newConv(); renderChat(); renderDrawer();
+  });
+  $("exportBtn").addEventListener("click", () => {
+    if (!cur.messages.length) { toast("Cette conversation est vide."); return; }
+    const txt = cur.messages.map(m => (m.role === "user" ? "Vous : " : "Marcel : ") + m.content).join("\n\n");
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([txt], { type: "text/plain;charset=utf-8" }));
+    a.download = "proust-" + new Date().toISOString().slice(0, 10) + ".txt";
+    a.click();
+    URL.revokeObjectURL(a.href);
+  });
+
+  /* ------------------------------------------------------------------ envoi */
+  function trimToSentence(text) {
+    text = text.trim();
+    if (/[.!?…»”"]$/.test(text)) return text;
+    const m = text.match(/^[\s\S]*[.!?…»”]/);
+    return m && m[0].length > text.length * 0.5 ? m[0] : text;
+  }
+
+  function setBusy(v) {
+    busy = v;
+    sendBtn.classList.toggle("stop", v);
+    sendBtn.setAttribute("aria-label", v ? "Arrêter la réponse" : "Envoyer le message");
+    $("sendIco").innerHTML = ico(v ? "stop" : "arrow");
+    if (!v) input.focus();
+  }
+
+  function stopGeneration() {
+    if (!busy) { stopPlayback(); return; }
+    if (ctrl) ctrl.abort();
+    if (activeTyper) activeTyper.flush(); // ce qui est déjà écrit s'affiche tout de suite
+    if (cur && cur.sessionId) {
+      fetch(API + "/api/cancel", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ session_id: cur.sessionId }),
+      }).catch(() => {});
+    }
+    stopPlayback();
+  }
+
+  function startQuestionnaire() {
+    newConv("questionnaire");
+    cur.title = "Questionnaire de Proust";
+    cur.messages.push({ role: "assistant", content: Q_INTRO + "\n\n" + QUESTIONS[0] });
+    cur.qIndex = 1;
+    ensureSaved();
+    renderChat();
+  }
+
+  async function send(text, opts = {}) {
+    if (busy) return;
+    const regen = !!opts.regen;
+    const audio = opts.audio || null;
+    const conv = cur;
+    if (!regen && !audio) {
+      text = (text || "").trim();
+      if (!text) return;
+      conv.messages.push({ role: "user", content: text });
+      if (conv.title === "Nouvelle conversation") conv.title = text.length > 44 ? text.slice(0, 44) + "…" : text;
+      addUser(text);
+      input.value = "";
+      autoGrow();
+      ensureSaved();
+    }
+    // Pour une régénération, on renvoie la dernière question.
+    let userText = text;
+    if (regen) {
+      const lastUser = [...conv.messages].reverse().find(m => m.role === "user");
+      if (!lastUser) return;
+      userText = lastUser.content;
+    }
+    clearHero();
+    setBusy(true);
+    stopPlayback();
+
+    const reply = addProust("", true);
+    const dots = document.createElement("span");
+    dots.className = "thinking";
+    dots.innerHTML = (audio ? "Marcel vous écoute" : "Marcel prend la plume") + "<i></i><i></i><i></i>";
+    reply.txt.appendChild(dots);
+
+    let full = "", failed = false, aborted = false, typer = null, caret = null, fatal = null;
+    ctrl = new AbortController();
+    reqId = uid();
+
+    try {
+      try {
+        let res;
+        if (audio) {
+          const fd = new FormData();
+          fd.append("audio", audio, "utterance.wav");
+          fd.append("session_id", conv.sessionId || "");
+          fd.append("style", currentStyle());
+          res = await fetch(API + "/api/voice", { method: "POST", signal: ctrl.signal, body: fd });
+        } else {
+          res = await fetch(API + "/api/chat", {
+            method: "POST",
+            signal: ctrl.signal,
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ text: userText, session_id: conv.sessionId || "", style: currentStyle() }),
+          });
+        }
+        if (!res.ok) {
+          let msg = "HTTP " + res.status;
+          try { const j = await res.json(); if (j.detail) msg = j.detail; } catch (e) {}
+          throw new Error(msg);
+        }
+
+        const reader = res.body.getReader();
+        const decoder = new TextDecoder();
+        let buffer = "", done = false;
+        while (!done) {
+          const chunk = await reader.read();
+          if (chunk.done) break;
+          buffer += decoder.decode(chunk.value, { stream: true });
+          const events = buffer.split("\n\n");
+          buffer = events.pop();
+          for (const ev of events) {
+            if (!ev.startsWith("data: ")) continue;
+            const payload = ev.slice(6);
+            let data;
+            try { data = JSON.parse(payload); } catch (e) { continue; }
+
+            if (data.type === "session" && data.id) {
+              conv.sessionId = data.id;
+              ensureSaved();
+            } else if (data.type === "user") {
+              // La voix est transcrite côté serveur : on affiche sa question.
+              // Pour le texte elle est déjà affichée : on ne la duplique pas.
+              if (!sameLastUser(conv, data.text)) {
+                conv.messages.push({ role: "user", content: data.text });
+                addUser(data.text);
+                if (conv.title === "Nouvelle conversation") conv.title = data.text.length > 44 ? data.text.slice(0, 44) + "…" : data.text;
+                ensureSaved();
+              }
+              // La bulle de réponse doit rester après la question.
+              if (reply.row.isConnected) log.appendChild(reply.row);
+              toBottom();
+            } else if (data.type === "token") {
+              const piece = data.text || "";
+              if (!piece) continue;
+              if (!typer) {
+                dots.remove();
+                const tn = document.createTextNode("");
+                caret = document.createElement("span");
+                caret.className = "caret";
+                reply.txt.append(tn, caret);
+                typer = new Typer(tn);
+                typer.onType = follow;
+                activeTyper = typer;
+              }
+              full += piece;
+              typer.push(piece);
+            } else if (data.type === "audio") {
+              if (data.wav) enqueueAudio(data.wav);
+            } else if (data.type === "done") {
+              if (data.session_id) { conv.sessionId = data.session_id; ensureSaved(); }
+            } else if (data.type === "error") {
+              fatal = data.text || "Erreur de génération.";
+            } else if (data.type === "no_speech") {
+              aborted = true;
+            }
+          }
+        }
+      } catch (err) {
+        if (err.name === "AbortError") aborted = true; else failed = true;
+      }
+
+      // Le texte continue de s'écrire à son rythme jusqu'au dernier mot.
+      if (typer) { if (failed || aborted) typer.flush(); else await typer.drain(); }
+      if (caret) caret.remove();
+
+      if ((failed || fatal) && !full) {
+        reply.row.className = "turn proust error";
+        reply.txt.textContent = fatal || "Le serveur ne répond pas.";
+        const retry = document.createElement("button");
+        retry.type = "button";
+        retry.textContent = "Réessayer";
+        retry.addEventListener("click", () => { reply.row.remove(); regenerate(); });
+        reply.txt.append(" ", retry);
+        reply.row.querySelector(".acts").remove();
+        refreshActs();
+        return;
+      }
+      if (!full.trim()) { reply.row.remove(); refreshActs(); return; } // arrêté avant le premier mot
+
+      const trimmed = trimToSentence(full);
+      if (trimmed !== full.trim()) reply.txt.textContent = trimmed;
+      let content = trimmed, meta = null;
+
+      // Questionnaire : après le commentaire, la question suivante s'écrit à son tour.
+      if (conv.mode === "questionnaire") {
+        const extra = conv.qIndex < QUESTIONS.length ? QUESTIONS[conv.qIndex] : Q_END;
+        const q = document.createElement("span");
+        q.className = "q";
+        const qn = document.createTextNode("");
+        q.appendChild(qn);
+        reply.txt.append(document.createTextNode("\n\n"), q);
+        const t2 = new Typer(qn, 0.8);
+        t2.onType = follow;
+        activeTyper = t2;
+        t2.push(extra);
+        if (aborted) t2.flush(); else await t2.drain();
+        content = trimmed + "\n\n" + extra;
+        if (conv.qIndex < QUESTIONS.length) { conv.qIndex++; meta = { qAdvance: true }; }
+        else { conv.mode = "libre"; meta = { qEnd: true }; if (conv === cur) setModeUI(); }
+      }
+
+      conv.messages.push(meta ? { role: "assistant", content, meta } : { role: "assistant", content });
+      reply.row.classList.remove("live");
+      ensureSaved();
+      refreshActs();
+    } finally {
+      ctrl = null;
+      activeTyper = null;
+      setBusy(false);
+    }
+  }
+
+  async function regenerate() {
+    if (busy) return;
+    const lastUser = [...cur.messages].reverse().find(m => m.role === "user");
+    if (!lastUser) return;
+    const last = cur.messages[cur.messages.length - 1];
+    if (last && last.role === "assistant") {
+      cur.messages.pop();
+      if (last.meta && last.meta.qAdvance) cur.qIndex--;
+      if (last.meta && last.meta.qEnd) cur.mode = "questionnaire";
+      const rows = log.querySelectorAll(".turn.proust");
+      if (rows.length) rows[rows.length - 1].remove();
+      setModeUI();
+    }
+    // On retire aussi le tour côté serveur : la nouvelle réponse ne
+    // s'ajoutera pas deux fois à la mémoire.
+    if (cur.sessionId) {
+      try {
+        await fetch(API + "/api/undo", {
+          method: "POST", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ session_id: cur.sessionId }),
+        });
+      } catch (e) {}
+    }
+    send(lastUser.content, { regen: true });
+  }
+
+  /* ------------------------------------------------------------------ voix */
+  const STYLE_MAP = { tres_court: "voice", normal: "normal", long: "long" };
+  function currentStyle() {
+    if (cur.mode === "lettre") return "long";
+    return STYLE_MAP[settings.style] || "voice";
+  }
+
+  function sameLastUser(conv, text) {
+    const last = conv.messages[conv.messages.length - 1];
+    return !!(last && last.role === "user" && last.content.trim() === (text || "").trim());
+  }
+
+  /* --- lecture des réponses (WAV de XTTS) --- */
+  function initPlayer() {
+    if (V.player) return;
+    V.player = new Audio();
+    V.player.preload = "auto";
+    V.player.addEventListener("ended", () => { try { URL.revokeObjectURL(V.player.src); } catch (e) {} playNext(); });
+    V.player.addEventListener("error", () => playNext());
+  }
+
+  function enqueueAudio(b64) {
+    try {
+      const bin = atob(b64);
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      initPlayer();
+      V.queue.push(URL.createObjectURL(new Blob([bytes], { type: "audio/wav" })));
+      if (!V.speaking) playNext();
+    } catch (e) { console.warn("audio", e); }
+  }
+
+  function playNext() {
+    if (!V.player) return;
+    if (!V.queue.length) { V.speaking = false; return; }
+    const url = V.queue.shift();
+    V.speaking = true;
+    V.player.src = url;
+    V.player.play().catch(() => { URL.revokeObjectURL(url); playNext(); });
+  }
+
+  function stopPlayback() {
+    try { V.player.pause(); } catch (e) {}
+    try { V.player.removeAttribute("src"); V.player.load(); } catch (e) {}
+    V.queue.forEach(URL.revokeObjectURL);
+    V.queue = [];
+    V.speaking = false;
+  }
+
+  $("mute").addEventListener("click", () => {
+    initPlayer();
+    V.player.muted = !V.player.muted;
+    $("mute").classList.toggle("off", V.player.muted);
+    toast(V.player.muted ? "Son coupé" : "Son activé");
+  });
+
+  /* --- micro mains libres --- */
+  async function initAudioCtx() {
+    if (V.ctx) {
+      if (V.ctx.state === "suspended") await V.ctx.resume();
+      return;
+    }
+    const Ctx = window.AudioContext || window.webkitAudioContext;
+    V.ctx = new Ctx();
+    V.sampleRate = V.ctx.sampleRate || 48000;
+    V.analyser = V.ctx.createAnalyser();
+    V.analyser.fftSize = 1024;
+    V.analyser.smoothingTimeConstant = 0.35;
+    V.mute = V.ctx.createGain();
+    V.mute.gain.value = 0;
+    V.mute.connect(V.ctx.destination);
+    V.processor = V.ctx.createScriptProcessor(4096, 1, 1);
+    V.processor.onaudioprocess = (e) => {
+      const copy = new Float32Array(e.inputBuffer.getChannelData(0));
+      V.preRoll.push(copy);
+      if (V.preRoll.length > 5) V.preRoll.shift();
+      if (V.recording) V.chunks.push(copy);
+    };
+    V.processor.connect(V.mute);
+  }
+
+  async function startMic() {
+    try {
+      await initAudioCtx();
+      V.stream = await navigator.mediaDevices.getUserMedia({
+        audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true, channelCount: 1 },
+      });
+      V.src = V.ctx.createMediaStreamSource(V.stream);
+      V.src.connect(V.analyser);
+      V.src.connect(V.processor);
+      V.on = true;
+      V.calib = performance.now() + 650;
+      V.noise = 0.008;
+      $("mic").classList.add("on");
+      $("mic").setAttribute("aria-label", "Couper le microphone");
+      toast("Micro actif : parlez, j'envoie dès que vous vous taisez.");
+      vadLoop();
+    } catch (err) {
+      console.error(err);
+      toast("Micro inaccessible. Autorisez le micro dans le navigateur.");
+    }
+  }
+
+  function stopMic() {
+    V.on = false;
+    V.recording = false;
+    V.chunks = [];
+    $("mic").classList.remove("on");
+    $("mic").setAttribute("aria-label", "Parler");
+    if (V.stream) V.stream.getTracks().forEach(t => t.stop());
+    V.stream = null;
+    try { if (V.src) V.src.disconnect(); } catch (e) {}
+    V.src = null;
+    toast("Micro coupé");
+  }
+
+  function vadLoop() {
+    if (!V.on) return;
+    const buf = new Float32Array(V.analyser.fftSize);
+    V.analyser.getFloatTimeDomainData(buf);
+    let sum = 0;
+    for (let i = 0; i < buf.length; i++) sum += buf[i] * buf[i];
+    const rms = Math.sqrt(sum / buf.length);
+    const now = performance.now();
+
+    if (now < V.calib) V.noise = Math.max(0.003, Math.min(0.03, V.noise * 0.85 + rms * 0.15));
+    const threshold = Math.max(0.016, V.noise * 3.2);
+
+    // Interruption : on reprend la parole pendant que Proust parle.
+    if (V.speaking && rms > threshold * 1.45) {
+      if (!V.speechStart) V.speechStart = now;
+      if (now - V.speechStart > 260) { stopGeneration(); V.speechStart = now; }
+    }
+
+    if (!V.recording) {
+      if (rms > threshold && !V.speaking && !busy) {
+        if (!V.speechStart) V.speechStart = now;
+        if (now - V.speechStart > 170) beginRecording();
+      } else if (rms <= threshold) {
+        V.speechStart = 0;
+      }
+    } else {
+      if (rms > threshold) V.lastSpeech = now;
+      const silence = now - V.lastSpeech;
+      const duration = now - V.utterStart;
+      if ((silence > 700 && duration > 350) || duration > 20000) endRecording();
+    }
+    V.raf = requestAnimationFrame(vadLoop);
+  }
+
+  function beginRecording() {
+    V.recording = true;
+    V.chunks = V.preRoll.slice(); // ne pas couper la première syllabe
+    V.utterStart = performance.now();
+    V.lastSpeech = performance.now();
+    V.speechStart = 0;
+  }
+
+  function trimSilence(samples, rate) {
+    const win = Math.max(1, Math.floor(rate * 0.02));
+    const rmsAt = (i) => {
+      let sum = 0;
+      const end = Math.min(i + win, samples.length);
+      for (let j = i; j < end; j++) sum += samples[j] * samples[j];
+      return Math.sqrt(sum / Math.max(1, end - i));
+    };
+    let start = 0, end = samples.length;
+    while (start + win < end && rmsAt(start) < 0.007) start += win;
+    while (end - win > start && rmsAt(end - win) < 0.007) end -= win;
+    return samples.subarray(Math.max(0, start - win), Math.min(samples.length, end + win));
+  }
+
+  async function resampleHQ(input, from, to) {
+    if (from === to) return input;
+    const length = Math.max(1, Math.round((input.length * to) / from));
+    const ctx = new OfflineAudioContext(1, length, to);
+    const buffer = ctx.createBuffer(1, input.length, from);
+    buffer.copyToChannel(input, 0);
+    const source = ctx.createBufferSource();
+    source.buffer = buffer;
+    source.connect(ctx.destination);
+    source.start();
+    const rendered = await ctx.startRendering();
+    return rendered.getChannelData(0);
+  }
+
+  function encodeWAV(samples, sampleRate) {
+    const buffer = new ArrayBuffer(44 + samples.length * 2);
+    const view = new DataView(buffer);
+    const writeStr = (offset, str) => { for (let i = 0; i < str.length; i++) view.setUint8(offset + i, str.charCodeAt(i)); };
+    writeStr(0, "RIFF");
+    view.setUint32(4, 36 + samples.length * 2, true);
+    writeStr(8, "WAVE"); writeStr(12, "fmt ");
+    view.setUint32(16, 16, true);
+    view.setUint16(20, 1, true);
+    view.setUint16(22, 1, true);
+    view.setUint32(24, sampleRate, true);
+    view.setUint32(28, sampleRate * 2, true);
+    view.setUint16(32, 2, true);
+    view.setUint16(34, 16, true);
+    writeStr(36, "data");
+    view.setUint32(40, samples.length * 2, true);
+    let o = 44;
+    for (let i = 0; i < samples.length; i++, o += 2) {
+      const s = Math.max(-1, Math.min(1, samples[i]));
+      view.setInt16(o, s < 0 ? s * 0x8000 : s * 0x7fff, true);
+    }
+    return new Blob([view], { type: "audio/wav" });
+  }
+
+  async function endRecording() {
+    V.recording = false;
+    const chunks = V.chunks;
+    V.chunks = [];
+    const total = chunks.reduce((n, c) => n + c.length, 0);
+    if (total < V.sampleRate * 0.25) return;
+    const merged = new Float32Array(total);
+    let off = 0;
+    for (const c of chunks) { merged.set(c, off); off += c.length; }
+    const trimmed = trimSilence(merged, V.sampleRate);
+    const pcm16 = await resampleHQ(trimmed, V.sampleRate, 16000);
+    send(null, { audio: encodeWAV(pcm16, 16000) });
+  }
+
+  $("mic").addEventListener("click", () => { if (V.on) stopMic(); else startMic(); });
+
+  /* ------------------------------------------------------------------ saisie et commandes */
+  function autoGrow() {
+    input.style.height = "auto";
+    input.style.height = Math.min(input.scrollHeight, 144) + "px";
+  }
+  form.addEventListener("submit", e => {
+    e.preventDefault();
+    if (busy) stopGeneration(); else send(input.value);
+  });
+  input.addEventListener("input", autoGrow);
+  input.addEventListener("keydown", e => {
+    if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); if (!busy) send(input.value); }
+  });
+  document.addEventListener("keydown", e => {
+    if (e.key !== "Escape") return;
+    if ($("drawer").classList.contains("open")) closeDrawer(); else stopGeneration();
+  });
+
+  modeTabs.querySelectorAll("button").forEach(b => b.addEventListener("click", () => {
+    const m = b.dataset.mode;
+    if (m === cur.mode) return;
+    stopGeneration();
+    if (m === "questionnaire") { startQuestionnaire(); return; }
+    if (cur.mode === "questionnaire") { newConv(m); renderChat(); return; } // on quitte le questionnaire : page neuve
+    cur.mode = m;
+    if (convs.includes(cur)) saveConvs();
+    renderChat();
+  }));
+
+  durTabs.querySelectorAll("button").forEach(b => b.addEventListener("click", () => {
+    settings.style = b.dataset.style;
+    setDurUI(); saveSettings();
+  }));
+
+  $("reset").addEventListener("click", () => {
+    stopGeneration();
+    quoteIdx = (quoteIdx + 1) % QUOTES.length;
+    newConv();
+    renderChat();
+  });
+
+  /* ------------------------------------------------------------------ état du serveur */
+  async function checkServer() {
+    let ok = true, ready = false;
+    try {
+      const r = await fetch(API + "/api/health");
+      if (!r.ok) ok = false;
+      else { const h = await r.json(); ready = !!h.model_ready; }
+    } catch (e) { ok = false; }
+    const state = ok && ready ? "ok" : (ok ? "wait" : "off");
+    const was = statusEl.dataset.state;
+    statusEl.dataset.state = state;
+    statusEl.title = state === "ok" ? "en ligne" : state === "wait" ? "chargement…" : "hors ligne";
+    $("mic").disabled = state !== "ok";
+    if (state === "ok" && was === "off") toast("Serveur reconnecté");
+    return ok;
+  }
+  (async function loop() {
+    const ok = await checkServer();
+    setTimeout(loop, ok ? 15000 : 3000); // on réessaie vite quand il est tombé
+  })();
+
+  /* ------------------------------------------------------------------ démarrage */
+  setDurUI();
+  $("sendIco").innerHTML = ico("arrow");
+  newConv();
+  renderChat();
+  renderDrawer();
+</script>
+</body>
+</html>

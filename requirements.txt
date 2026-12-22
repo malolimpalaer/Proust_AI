@@ -1,0 +1,12 @@
+# Core brain stack. The original Windows .venv used torch 2.11.0+cu128;
+# install the CUDA build matching your GPU before installing these.
+unsloth
+torch
+transformers
+peft
+accelerate
+bitsandbytes
+faster-whisper
+fastapi
+uvicorn
+soundfile

@@ -1,0 +1,2 @@
+# Git LFS: the LoRA adapter is larger than GitHub's 100 MB regular-file limit
+*.safetensors filter=lfs diff=lfs merge=lfs -text
